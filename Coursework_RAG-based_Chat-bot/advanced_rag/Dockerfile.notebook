@@ -1,0 +1,33 @@
+ARG PYTHON_VERSION=3.14
+FROM python:${PYTHON_VERSION}-slim-bookworm
+
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cu132
+ARG TORCH_VERSION=2.15.0+cu132
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# CUDA-enabled PyTorch for TITAN RTX (Turing); Ollama shares the same GPU.
+RUN python -m pip install --no-cache-dir --index-url ${TORCH_INDEX_URL} torch==${TORCH_VERSION}
+COPY requirements.notebook.txt /opt/requirements.notebook.txt
+RUN python -m pip install --no-cache-dir -r /opt/requirements.notebook.txt \
+    && python -m pip check \
+    && python -m pip freeze > /opt/requirements.resolved.txt
+RUN python -m ipykernel install --sys-prefix --name cord19-docker \
+    --display-name "Python (CORD-19 Docker)"
+
+# Match this desktop's UID/GID so saved notebooks stay editable in host VS Code.
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN groupadd --gid ${APP_GID} rag \
+    && useradd --uid ${APP_UID} --gid ${APP_GID} --create-home rag \
+    && mkdir -p /workspace /cache/huggingface /ir-cache /state \
+    && chown -R rag:rag /workspace /cache /ir-cache /state
+
+ENV HOME=/home/rag \
+    HF_HOME=/cache/huggingface \
+    IR_DATASETS_HOME=/ir-cache
+USER rag
+WORKDIR /workspace
+EXPOSE 8888
+CMD ["python", "-m", "jupyterlab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--ServerApp.root_dir=/workspace", "--ServerApp.port_retries=0"]

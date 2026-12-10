@@ -1,0 +1,15 @@
+# Development inputs, not a complete dependency lock. pip resolves a compatible
+# set for the selected Python. The image records /opt/requirements.resolved.txt.
+# CUDA-enabled torch is installed separately in Dockerfile.notebook.
+jupyterlab>=4.4,<5
+ipykernel>=6.29,<8
+elasticsearch>=9.5,<10
+requests>=2.32,<3
+numpy>=2,<3
+pandas>=2.2,<4
+sentence-transformers>=5,<7
+langchain-text-splitters>=1,<2
+ir_datasets>=0.6.3,<0.7
+gradio==6.32.0
+matplotlib
+openai>=2,<3

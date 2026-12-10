@@ -1,0 +1,54 @@
+# Docker Compose automatically combines this with the existing compose.yaml.
+services:
+  notebook:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+      args:
+        PYTHON_VERSION: "3.14"
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu132
+        TORCH_VERSION: 2.15.0+cu132
+        APP_UID: "1000"
+        APP_GID: "1000"
+    working_dir: /workspace
+    environment:
+      ES_URL: http://elasticsearch:9200
+      OLLAMA_URL: http://ollama:11434
+      LLM_MODEL: qwen3:8b-q4_K_M
+      HF_HOME: /cache/huggingface
+      IR_DATASETS_HOME: /ir-cache
+      SQLITE_PATH: /state/chat.sqlite3
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      TOKENIZERS_PARALLELISM: "false"
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:7860:7860"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ..:/workspace
+      - notebook_hf_cache:/cache
+      - notebook_ir_cache:/ir-cache
+      - notebook_state:/state
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/login', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  notebook_hf_cache:
+  notebook_ir_cache:
+  notebook_state:
