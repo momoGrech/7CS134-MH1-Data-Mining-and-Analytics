@@ -1,10 +1,23 @@
 \documentclass[12pt, a4paper]{article} % Defines the font size and the paper format
+\usepackage[T1]{fontenc}
 % chktex-file 44
 \newcommand{\subsubsubsection}[1]{\vspace{1em}\noindent\textbf{#1}\vspace{0.5em}\newline}
 \usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\newcommand{\tablemetricheader}[2]{%
+    \begin{tabular}[t]{@{}c@{}}\textbf{#1}\\\textbf{#2}\end{tabular}%
+}
 \usepackage{microtype}
 
+%TC:envir table 0 xall
+%TC:envir figure 0 xall
+%TC:envir longtable 1 xall
+
 \usepackage[labelfont=it,textfont=it,font=small]{caption}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \captionsetup[table]{skip=4pt}
 
 \usepackage{amsmath}
@@ -119,57 +132,1095 @@
 {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
 \titlespacing*{\paragraph}
 {0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
-\title{RAG-based Chatbot on CORD-19 Dataset}
-\begin{document}
-\maketitle
-\pagenumbering{roman}
-\thispagestyle{empty}
-
 % Cover page: fill in the empty fields below.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{images/firstPageHeader.png}
-\end{figure}
+\title{Conversational RAG on CORD-19: Retrieval and Answer Quality}
+\author{}
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent\includegraphics[width=\linewidth]{images/firstPageHeader.png}
 
-\vspace{10em}
-\begin{tabular}{lp{11cm}}
-Student Name: Mohammed Grech& \\
-Student Number: 2123147& \\[1em]
+\vspace{2em}
+\begin{center}
+    {\LARGE Conversational RAG on CORD-19: Retrieval and Answer Quality\par}
+    \vspace{1em}
+\end{center}
 
-Module Code: 7CS134/MH1& \\
-Module Name: Data Mining and Analytics& \\
+\vfill
+\begin{tabular}{@{}l@{}}
+Student Name: Mohammed Grech \\
+Student Number: 2123147 \\[1em]
 
-Submission Date: TBDS& \\
+Module Code: 7CS134/MH1 \\
+Module Name: Data Mining and Analytics \\
+
+Submission Date: 04/01/2027 \\
 \end{tabular}
 
-\vspace{10em}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{images/firstPageFooter.png}
-\end{figure}
+\vfill
+\noindent\includegraphics[width=\linewidth]{images/firstPageFooter.png}
+\end{titlepage}
 
 \clearpage
+\begingroup
+\singlespacing
 \tableofcontents
+\endgroup
 \clearpage
 \pagenumbering{arabic}
 \pagestyle{fancy}
 
+\begin{abstract}
+This project develops a conversational retrieval-augmented generation
+(RAG) system using 48,277 CORD-19 titles and abstracts. Seven retrieval
+configurations were evaluated on 35 TREC-COVID Round 2 topics.
+Hybrid retrieval with BGE reranking achieved the highest nDCG@10
+(0.7442), outperforming BM25 (0.4828) and dense retrieval without
+reranking (0.6607), while only slightly exceeding dense retrieval
+with the same reranker (0.7426).The system also supports conversational
+query reformulation and cited answers. However, in an LLM-as-a-judge evaluation using \texttt{gpt-6.2-astra} 
+and a vRAG-Eval-based rubric, only 8 of 35 responses (22.9\%) scored at least 4 out of 5. 
+This highlights a gap between retrieving relevant evidence and generating sufficiently complete, well-supported answers.
+\end{abstract}
+
 \section{Introduction}
 
-\section{Scope}
+Biomedical question answering requires access to relevant literature and rigid interpretation of 
+scientific findings, since variations in pathogens, study populations, and evidence types may substantially 
+affect the resulting answers. Although retrieval-augmented generation (RAG) grounds language models in external 
+documents and facilitates source attribution, it does not ensure factual accuracy or completeness \parencite{lewis2020retrieval}.
+
+To address these trade-offs, this project examines the impact of retrieval strategies, neural cross-encoder 
+reranking, and conversational query reformulation on both document retrieval and answer quality in biomedical 
+question answering. A conversational RAG prototype was developed using an interactive Gradio interface, and its 
+performance was evaluated using the TREC-COVID Round 2 benchmark.
+
+\section{Background and Scope}
+This project develops a conversational biomedical RAG pipeline built on 48,277 cleaned titles and abstracts from the 
+1 May 2020 CORD-19 dataset. The system architecture encompasses data preprocessing, an Elasticsearch hybrid index combining
+ multi-field BM25 with 384-dimensional dense vectors (\texttt{BAAI/bge-small-en-v1.5}), Reciprocal Rank Fusion (RRF), 
+ optional neural cross-encoder reranking (\texttt{BAAI/bge-reranker-v2-m3}), SQLite-backed conversational query reformulation,
+  and structured answer generation with deterministic citation validation using \texttt{qwen3:8b-q4\_K\_M}. 
+
+System performance is evaluated across seven retrieval configurations on 35 TREC-COVID Round 2 topics using ranking and 
+latency metrics, supplemented by multi-turn conversation memory ablations and LLM-as-a-judge answer evaluation. 
+Full-text PDF parsing, model fine-tuning, and automated claim-to-source semantic fact-checking fall outside the 
+scope of this work and represent key directions for future development.
+
+\section{Related Work}
+Appendix~\ref{app:related_work} reviews the literature on RAG systems, hybrid retrieval, and conversational biomedical 
+question answering and explains how this project relates to prior work.
 
 \section{Methodology}
 
-\section{Data Preparation}
+The experimental design used to implement and evaluate the RAG system is composed of
+ the following sequential stages.
 
-\section{Evaluation and Findings}
 
-\[
-\text{NDCG}@K = \frac{\text{DCG}@K}{\text{IDCG}@K}
-\]
+\subsection{Data Preprocessing and Cleaning}
+This project used the COVID-19 Open Research Dataset (CORD-19), obtained via ir\_datasets 
+(\cite{macavaney2021simplified}). Specifically, the 01-05-2020 release of CORD-19 was selected, 
+paired with the 35 benchmark queries and human relevance judgments provided by the TREC-COVID 
+Round 2 evaluation track (\cite{voorhees2021trec}).
+
+Preprocessing involved filtering the raw Round 2 collection (59,887 records) to ensure high textual
+ quality and to prevent redundant context during generation. Records with empty, missing, 
+ or placeholder abstracts were removed because title-only metadata does not provide sufficient
+ evidentiary detail for semantic encoding and grounded synthesis.
+ Duplicate document identifiers (doc\_id) and duplicate abstracts, which often occur in
+CORD-19 when both a preprint and its published journal version are included were also
+removed to stop identical passages from crowding the top-k context window. 
+This cleaning process resulted in a final working corpus of 48,277 unique papers. 
+Appendix~\ref{sec:appendix-data-cleaning} (Figure \ref{fig:data_cleaning_flow}) presents the data-cleaning workflow and document-level exclusion counts.
+
+
+\subsection{Chunking and Indexing}
+
+Chunking plays a crucial role in RAG as it defines the granularity at which information is indexed and retrieved.
+Ineffective chunking strategies can fragment semantically related text, remove essential context,
+and increase the likelihood of hallucinations during text generation (\cite{junior2026adaptive}).
+
+Initially, dividing CORD-19 abstracts into 320-token overlapping windows caused the system to overlook
+relevant records during retrieval. Because scientific abstracts are self-contained summaries,
+ full-abstract retrieval is standard practice in scientific claim verification (\cite{wadden2022scifact}), 
+ as splitting them can separate key claims from their study context.
+
+Therefore, \citeauthor{cohan2020specter} (\citeyear{cohan2020specter}) emphasised that concatenating the title and abstract produces a concise 
+and comprehensive summary of each paper. Consequently, each CORD-19 document was indexed as a single paper-level 
+record rather than sub-abstract fragments. 
+Appendix~\ref{sec:appendix-index-record} provides the index schema, configuration details, and an example record.
+
+\subsection{Retrieval and Reranking Architecture}
+
+To combine exact medical keyword matching with semantic understanding, the retrieval module uses a configurable two-stage “retrieve-and-rerank” pipeline.
+At runtime, users can select from three different retrieval modes (Stage 1): sparse lexical (BM25),
+dense semantic (Dense), or rank-fused (Hybrid), alongside an optional (Stage 2) neural reranking step.
+In the interactive interface, Hybrid retrieval with cross-encoder reranking is the interface's
+default configuration while individual modes remain available for comparison. 
+Figure (\ref{fig:retrieval_reranking}) illustrates the end-to-end hybrid retrieval and reranking workflow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/RAG-diagram-high-resolution.pdf}
+    \caption{Hybrid retrieval and answer-generation workflow.
+    For each query variant, BM25 and dense rankings are fused to retain
+    up to 300 candidates, followed by optional cross-encoder reranking.
+    Rankings from different query variants are then fused, and up to
+    five abstracts are selected within the context token budget
+    for cited-answer generation.}
+    \label{fig:retrieval_reranking}
+\end{figure}
+
+Appendix~\ref{sec:appendix-retrieval-reranking} details the
+candidate-generation and reranking procedures, including BM25
+field weighting, dense query encoding, Reciprocal Rank Fusion,
+and cross-encoder configuration.
+
+\subsection{Conversation Memory and Query Reformulation}
+
+Follow-up questions may contain unresolved references or implicit
+context (e.g., ``How long does it remain viable on surfaces?''),
+which can reduce retrieval effectiveness
+\parencite{yu2020fewshot,vakulenko2021question}.
+The system uses recent SQLite session history to reformulate these
+questions. Appendix~\ref{sec:appendix-memory-workflow} details memory
+persistence, standalone query reformulation, and fusion of the
+original and rewritten query rankings after separate retrieval
+and optional reranking.
+
+\subsection{Grounded Generation and Citation Validation}
+Answer generation uses \texttt{qwen3:8b-q4\_K\_M} with up to five
+retrieved abstracts, subject to the context token budget. The prompt
+restricts answers to supplied evidence and excludes prior conversation
+as scientific evidence. The model returns structured JSON containing
+claims and supporting source identifiers. It is instructed to provide
+supported partial answers or abstain when no direct evidence addresses
+the core question.
+
+Deterministic validation checks the JSON schema, nonempty cited claims,
+and source identifiers before formatting inline citations. These checks
+verify citation structure and source membership; they do not establish
+whether the cited evidence supports each claim.
+
+The Gradio interface allows users to select retrieval modes, toggle
+reranking and conversational memory, and inspect cited answers alongside
+document identifiers and titles. Appendix~\ref{sec:appendix-grounded-generation}
+ details prompt safeguards,
+validation rules, citation auditing, and interface behaviour.
+
+\section{Experimental Evaluation and Findings}
+
+\subsection{Evaluation Protocol and Metrics}
+
+Retrieval configurations were benchmarked on the 35 TREC-COVID Round 2 topics (query\_id 1–35) 
+against official cumulative Round 2 relevance judgements (qrels), using the cleaned, abstract-only CORD-19 corpus.
+The interactive Gradio application uses \texttt{candidate\_k=300} and retrieves up to 40 ranked results per query, 
+subsequently selecting up to five evidence excerpts for the LLM, subject to the context token budget. 
+Offline benchmarking retains \texttt{candidate\_k=300} but increases the retrieval limit to 100.
+
+
+Query runtime was measured after
+model loading and execution of an initial dummy query to ensure steady-state performance.
+Evaluation employed five standard metrics: \(g_i \in \{0, 1, 2\}\) represents graded relevance,
+and \(r_i \in \{0, 1\}\) denotes binary relevance, where \(r_i = 1\) if \(g_i > 0\),
+and 0 otherwise.
+
+\begin{enumerate}
+    \item \textbf{Precision at Cutoff \(k\) (\(\text{Precision@5}\), \(\text{Precision@10}\))}: Measures the proportion of relevant documents among the top \(k\) retrieved results (directly reflecting evidence quality for downstream LLM generation, which consumes the top \(k = 5\) abstracts):
+    \[
+    \text{Precision@}k = \frac{1}{k}\sum_{i=1}^{k} r_i
+    \]
+
+    \item \textbf{Recall at Cutoff 100 (\(\text{Recall@100}\))}: Measures the fraction of all known relevant documents in the corpus (\(R_q\)) successfully retrieved within the top 100 candidates:
+    \[
+    \text{Recall@100} = \frac{1}{|R_q|}\sum_{i=1}^{100} r_i
+    \]
+
+    \item \textbf{Mean Reciprocal Rank (\(\text{MRR@10}\), \(\text{MRR@100}\))}: Evaluates how early the first relevant document appears in the ranked list, averaged across all \(\lvert Q \rvert = 35\) queries (where \(\text{rank}_q\) is the position of the first relevant paper for query \(q\), capped at cutoff \(k\)):
+    \[
+    \text{MRR@}k = \frac{1}{|Q|}\sum_{q=1}^{|Q|}\frac{1}{\text{rank}_q}
+    \]
+
+    \item \textbf{Normalised Discounted Cumulative Gain (\(\text{nDCG@10}\))}: 
+        Evaluates ranking quality across the top 10 results by weighting graded relevance 
+        (\(g_i \in \{0, 1, 2\}\)) and applying a logarithmic penalty to lower positions, normalised 
+        against the ideal ranking (\(\text{IDCG@10}\)). In simple terms, \(\text{nDCG@10}\) 
+        measures whether the system places the most relevant papers at the very top of the 
+        retrieved list:
+
+    \[
+    \text{DCG@10} = \sum_{i=1}^{10}\frac{g_i}{\log_2(i+1)},\qquad
+    \text{nDCG@10} = \frac{\text{DCG@10}}{\text{IDCG@10}}
+    \]
+
+    \item \textbf{Retrieval and Reranking Latency (Mean, Median, P95)}:
+    Measures the time required to retrieve and, where enabled,
+    rerank results for each query. Model loading and one warmup query per
+    configuration are excluded. These measurements do not include
+    conversational query reformulation or answer generation and therefore
+    do not represent total chatbot response time.
+
+\end{enumerate}
+
+
+
+\subsection{Retrieval and Cross-Encoder Benchmark Results}
+
+Tables~\ref{tab:retrieval-effectiveness} and~\ref{tab:retrieval-latency} summarise retrieval effectiveness and runtime latency across seven pipeline 
+configurations, comparing BM25, dense (BAAI/bge-small-en-v1.5), 
+and hybrid (RRF) retrieval both with and without two neural cross-encoders: 
+cross-encoder/ms-marco-MiniLM-L6-v2 (\texttt{max\_length} = 512) and BAAI/bge-reranker-v2-m3 (\texttt{max\_length} = 1024).
+
+\begin{table}[H]
+    \centering
+    \captionsetup{position=bottom}
+    \footnotesize
+    \singlespacing
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{3pt}
+    \setlength{\extrarowheight}{2pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|r|r|r|r|r|}
+        \hline
+        \textbf{Pipeline\newline Configuration} & \textbf{Reranker\newline Model} &
+        \tablemetricheader{Precision}{@5} & \tablemetricheader{Precision}{@10} &
+        \tablemetricheader{Recall}{@100} & \tablemetricheader{MRR}{@10} &
+        \tablemetricheader{MRR}{@100} & \tablemetricheader{nDCG}{@10} \\
+        \hline
+        BM25 (Lexical) & --- & 0.5771 & 0.5314 & 0.1818 & 0.7360 & 0.7395 & 0.4828 \\
+        \hline
+        Dense\newline (bge-small-en-v1.5) & --- & 0.7371 & 0.6914 & 0.2577 & 0.9333 & 0.9333 & 0.6607 \\
+        \hline
+        Hybrid\newline (BM25 + Dense RRF) & --- & 0.7486 & 0.6971 & 0.2688 & 0.9005 & 0.9005 & 0.6536 \\
+        \hline
+        Dense + Reranker & ms-marco-MiniLM-L6-v2 & 0.7486 & 0.6914 & 0.2653 & 0.9381 & 0.9381 & 0.6404 \\
+        \hline
+        Hybrid + Reranker & ms-marco-MiniLM-L6-v2 & 0.7657 & 0.7057 & 0.2749 & 0.9429 & 0.9429 & 0.6503 \\
+        \hline
+        Dense + Reranker & bge-reranker-v2-m3 & 0.8629 & 0.7914 & 0.3188 & 0.9571 & 0.9571 & 0.7426 \\
+        \hline
+        Hybrid + Reranker & bge-reranker-v2-m3 & 0.8571 & 0.7886 & 0.3311 & 0.9714 & 0.9714 & 0.7442 \\
+        \hline
+    \end{tabularx}
+    \caption{Mean Retrieval Effectiveness Across 35 TREC-COVID Round 2 Topics (\texttt{candidate\_k} = 300, \texttt{limit} = 100)}
+    \label{tab:retrieval-effectiveness}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \captionsetup{position=bottom}
+    \footnotesize
+    \singlespacing
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{3pt}
+    \setlength{\extrarowheight}{2pt}
+    \begin{tabularx}{\linewidth}{
+        |>{\raggedright\arraybackslash}X
+        |>{\raggedright\arraybackslash}X
+        |r|r|r|r|
+    }
+        \hline
+        \textbf{Pipeline\newline Configuration} &
+        \textbf{Reranker\newline Model} &
+        \tablemetricheader{Mean}{(ms)} &
+        \tablemetricheader{Mean}{(s)} &
+        \tablemetricheader{Median}{(s)} &
+        \tablemetricheader{P95}{(s)} \\
+        \hline
+        BM25 (Lexical) &
+        --- &
+        65.23 & 0.0652 & 0.0654 & 0.0759 \\
+        \hline
+        Dense\newline (bge-small-en-v1.5) &
+        --- &
+        103.57 & 0.1036 & 0.1052 & 0.1088 \\
+        \hline
+        Hybrid\newline (BM25 + Dense RRF) &
+        --- &
+        152.34 & 0.1523 & 0.1530 & 0.1729 \\
+        \hline
+        Dense + Reranker &
+        ms-marco-MiniLM-L6-v2 &
+        1,228.30 & 1.2283 & 1.2260 & 1.3112 \\
+        \hline
+        Hybrid + Reranker &
+        ms-marco-MiniLM-L6-v2 &
+        1,304.90 & 1.3049 & 1.2884 & 1.3951 \\
+        \hline
+        Dense + Reranker &
+        bge-reranker-v2-m3 &
+        2,567.97 & 2.5680 & 2.5461 & 2.8760 \\
+        \hline
+        Hybrid + Reranker &
+        bge-reranker-v2-m3 &
+        2,597.97 & 2.5980 & 2.5677 & 2.8251 \\
+        \hline
+    \end{tabularx}
+    \caption{Per-Query Retrieval and Reranking Latency Across
+    35 TREC-COVID Round 2 Topics
+    (\texttt{candidate\_k} = 300, \texttt{limit} = 100).
+    Timings exclude model loading, warmup, query reformulation,
+    and answer generation.}
+    \label{tab:retrieval-latency}
+\end{table}
+
+% \begin{table}[H]
+%     \centering
+%     \captionsetup{position=bottom}
+%     \footnotesize
+%     \singlespacing
+%     \renewcommand{\arraystretch}{1.25}
+%     \setlength{\tabcolsep}{3pt}
+%     \setlength{\extrarowheight}{2pt}
+%     \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|r|r|r|}
+%         \hline
+%         \textbf{Pipeline\newline Configuration} & \textbf{Reranker\newline Model} &
+%         \tablemetricheader{Mean}{(ms)} & \tablemetricheader{Mean}{(s)} &
+%         \tablemetricheader{Median}{(s)} & \tablemetricheader{P95}{(s)} \\
+%         \hline
+%         BM25 (Lexical) & --- & 69.26 & 0.0693 & 0.0687 & 0.0830 \\
+%         \hline
+%         Dense\newline (bge-small-en-v1.5) & --- & 105.79 & 0.1058 & 0.1047 & 0.1112 \\
+%         \hline
+%         Hybrid\newline (BM25 + Dense RRF) & --- & 191.11 & 0.1911 & 0.1871 & 0.2179 \\
+%         \hline
+%         Dense + Reranker & ms-marco-MiniLM-L6-v2 & 3,551.34 & 3.5513 & 3.5313 & 3.7865 \\
+%         \hline
+%         Hybrid + Reranker & ms-marco-MiniLM-L6-v2 & 3,612.93 & 3.6129 & 3.5888 & 3.8667 \\
+%         \hline
+%         Dense + Reranker & bge-reranker-v2-m3 & 4,146.39 & 4.1464 & 4.1321 & 4.5038 \\
+%         \hline
+%         Hybrid + Reranker & bge-reranker-v2-m3 & 4,184.49 & 4.1845 & 4.1270 & 4.4943 \\
+%         \hline
+%     \end{tabularx}
+%     \caption{Per-Query Retrieval and Reranking Latency Across 35 Topics}
+%     \label{tab:retrieval-latency}
+% \end{table}
+
+\subsection{Analytical Findings}
+
+\textbf{Two-Stage Hybrid Reranking Gains}: The two-stage hybrid reranking approach resulted in substantial 
+performance gains. Hybrid combined with bge-reranker-v2-m3 achieved the highest nDCG@10 (0.7442), 
+MRR@10 (0.9714, with a relevant abstract ranked first for 33 out of 35 queries), and Recall@100 (0.3311). Compared with tuned BM25 alone (nDCG@10 = 0.4828), this represents a 54.1\% increase in nDCG@10 and a 48.4\% improvement in Precision@10 (from 0.5314 to 0.7886).
+
+\textbf{Reranker Capacity}: The lightweight ms-marco-MiniLM-L6-v2 reranker (\texttt{max\_length} = 512) 
+did not improve nDCG@10 compared to first-stage Hybrid retrieval (0.6503 vs 0.6536). In contrast, 
+the long-context BAAI/bge-reranker-v2-m3 (\texttt{max\_length} = 1024) increased nDCG@10 by 0.0906 
+(from 0.6536 to 0.7442) and improved Precision@5 from 0.7486 to 0.8571. 
+This improvement indicates that more than five of the top six abstracts provided to the language 
+model are directly relevant.
+
+\textbf{Hybrid vs Dense Candidate Pools}: Without reranking, the Hybrid approach outperformed both BM25 
+and Dense methods in Precision@5 (0.7486), Precision@10 (0.6971), and Recall@100 (0.2688). 
+After applying bge-reranker-v2-m3, Hybrid + Reranker maintained higher Recall@100 (0.3311 vs 0.3188), 
+MRR@10 (0.9714 vs 0.9571), and nDCG@10 (0.7442 vs 0.7426) than Dense + Reranker. 
+This advantage is attributed to the retention of exact biomedical lexical matches within the 
+candidate pool.
+
+\textbf{Accuracy-Latency Trade-Off}: First-stage Hybrid retrieval
+required an average of 0.1523 seconds per query
+(P95: 0.1729 seconds). Adding bge-reranker-v2-m3 reranking over
+300 candidates increased the mean retrieval and reranking time to
+2.5980 seconds (P95: 2.8251 seconds), while improving nDCG@10
+by 13.9\% (from 0.6536 to 0.7442). Both the offline benchmark
+and interactive application use \texttt{candidate\_k = 300}.
+These benchmark timings cover retrieval and reranking only. 
+Chat responses additionally require answer generation and, when memory produces a revised
+question, query reformulation and separate retrieval for both
+the original and rewritten questions.
+
+\textbf{Accuracy--Latency Trade-Off}: Hybrid retrieval averaged
+0.1523 seconds per query (P95: 0.1729 seconds). Reranking
+300 candidates with bge-reranker-v2-m3 increased this to
+2.5980 seconds (P95: 2.8251 seconds), while improving nDCG@10
+by 13.9\% (0.6536 to 0.7442). Both benchmarking and interactive
+chat use \texttt{candidate\_k = 300}. These benchmark timings
+cover retrieval and reranking only. Chat responses additionally
+require answer generation and, when memory produces a revised
+question, query reformulation and separate retrieval for both
+the original and rewritten questions.
+
+\textbf{Practical Configuration Selection}: Selecting a configuration
+depends on retrieval latency requirements and topic specificity.
+Hybrid combined with bge-reranker-v2-m3
+(\texttt{candidate\_k = 300}) achieved the highest measured
+nDCG@10 (0.7442), MRR@10 (0.9714), and Recall@100 (0.3311),
+with a mean retrieval and reranking time of approximately
+2.60 seconds. When sub-second retrieval is required,
+first-stage Hybrid (0.15 seconds), Dense (0.10 seconds),
+and BM25 (0.07 seconds) provide faster alternatives.
+These figures exclude query reformulation and answer generation.
+
+
+\textbf{Multi-Turn Conversation Memory Ablation}: To assess stateful query reformulation, four topic-chained 
+two-turn dialogues were evaluated with conversational memory either disabled or enabled (see Appendix \ref{sec:appendix-memory-evaluation}). 
+Activating memory increased mean Precision@5 from 60\% to 85\% and improved mean nDCG@5 by 64.0\% (from 0.4338 to 0.7112),
+while also mitigating context carryover during abrupt topic transitions.
+
+\textbf{Evaluation Using LLM-as-a-Judge}: An automated evaluation was performed on the RAG system using 
+the vRAG-Eval framework proposed by \citeauthor{wang2024evaluating} (\citeyear{wang2024evaluating}). 
+The assessment covered all 35 benchmark queries using OpenAI’s gpt-6.2-astra as
+the judge. Each query's official TREC-COVID narrative served as strict inclusion and exclusion criteria.
+Generated answers were graded according to a 5-point rubric, which was mapped to a binary verdict
+(ACCEPT for scores $\geq 4$, REJECT for scores $\leq 3$) (\cite{wang2024evaluating}), 
+a method demonstrated to achieve 82.6\%–83\% alignment with human experts. 
+The system obtained a mean score of 2.94 out of 5.00 and an acceptance rate of 22.9\% (8 out of 35).
+Most rejections received a borderline score of 3 (62.9\%), while 14.3\% (5 out of 35) were assigned a score of 1. 
+The full methodology, detailed score breakdowns, and diagnostics are presented in Appendix \ref{sec:appendix-answer-evaluation}.
 
 \section{Limitations and Future Work}
 
-\section{Conclusion}
+This study is limited by its use of a historical, abstract-only subset of CORD-19, a set of 35 benchmark topics, 
+and four exploratory conversational tests. Although top-rank precision was strong, Recall@100 remained modest (peaking at 0.3311)
+ due to the extensive TREC-COVID relevance pools and lexical mismatches inherent in abstract-only retrieval. 
+ Furthermore, answer quality assessment depended exclusively on an automated LLM judge without human validation, 
+ while deterministic citation checks verified only structural elements and document identifiers, not the semantic 
+ alignment between claims and sources.
 
+Future work should prioritise answer completeness, reliable abstention,
+and automated claim-to-source verification. Human expert evaluation
+and broader multi-turn testing should assess whether these changes
+improve factual support and conversational performance.
+
+\section{Conclusion}
+This project implemented a conversational biomedical RAG system featuring traceable source citations
+and configurable retrieval mechanisms. Combining hybrid retrieval with BGE cross-encoder reranking achieved the 
+highest overall ranking effectiveness. Additionally, conversational query reformulation enhanced follow-up retrieval 
+performance across topic shifts. However, the low answer acceptance rate (22.9\%) indicates that improvements in 
+retrieval alone are inadequate. Therefore, evidence synthesis, completeness, and factual grounding should be prioritised in 
+future development.
+
+
+
+Total word count: 2132
+%TC:ignore
+\clearpage
+\printbibliography[heading=bibintoc]
+
+\appendix
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+% Keep the first appendix beneath the heading; later sections start new pages.
+\let\savedsectionbreak\sectionbreak
+\renewcommand\sectionbreak{}
+\section[Related Work]{Related Work}
+\let\sectionbreak\savedsectionbreak
+\label{app:related_work}
+\subsection{Retrieval-Augmented Generation and Grounded Synthesis}
+
+Large language models (LLMs) encode extensive knowledge within their parameters. 
+However, they are prone to generating plausible yet unsupported statements, known as 'parametric hallucination',
+ especially in specialised or rapidly evolving domains \parencite{ji2023survey}.
+ To address this limitation, \textcite{lewis2020retrieval} 
+introduced RAG, which conditions a parametric generator on documents retrieved from an external corpus. 
+Later reviews describe RAG approaches, ranging from basic single-pass retrieval to modular 
+pipelines that incorporate query rewriting, hybrid ranking, and post-retrieval verification \parencite{gao2023retrieval}.
+ In biomedical question answering, sentence-level attribution and controlled abstention are essential to prevent 
+ ungrounded clinical claims \parencite{ji2023survey,gao2023retrieval}.
+
+\subsection{Hybrid Retrieval and Neural Cross-Encoder Reranking}
+
+First-stage retrieval typically uses sparse lexical models such as Okapi BM25 \parencite{robertson2009probabilistic}, 
+which effectively match exact biomedical terms, drug names, and pathogens but are limited by vocabulary mismatch when 
+handling clinical paraphrases. In contrast, dense bi-encoders capture semantic similarity within a shared embedding space
+ \parencite{karpukhin2020dense,chen2024bge}, 
+ although they may struggle with rare technical tokens. Combining lexical and dense rankings using Reciprocal 
+ Rank Fusion (RRF; \cite{cormack2009reciprocal}) maintains both exact and semantic matches without 
+ requiring score calibration. Multi-stage pipelines subsequently forward top candidates to a neural cross-encoder reranker 
+ \parencite{nogueira2019passage,lin2021pretrained}, which applies joint self-attention across query--document 
+ pairs to maximise top-rank precision while maintaining tractable latency.
+
+\subsection{Conversational Query Reformulation and CORD-19 / TREC-COVID}
+
+Multi-turn dialogues introduce coreferences and ellipsis, which can degrade the effectiveness of standalone search \parencite{yu2020fewshot,vakulenko2021question}. Benchmarks such as TREC CAsT \parencite{dalton2020cast} and QReCC \parencite{anantha2021open} have established conversational query rewriting to generate self-contained search queries. Additionally, multi-query fusion \parencite{rackauckas2024ragfusion} addresses rewriting drift by aggregating variant rankings.
+
+In the biomedical domain, the COVID-19 Open Research Dataset (CORD-19; \cite{wang2020cord19}) and the TREC-COVID shared task \parencite{roberts2020trec,voorhees2021trec} have shown that domain-tuned lexical weighting, such as title boosting and BM25 length normalisation, combined with transformer reranking, significantly outperforms standard search engines \parencite{roberts2020trec,lin2021pretrained}. Building upon these findings, the present system integrates schema-optimised BM25, dense retrieval, RRF, cross-encoder reranking, conversational query reformulation, and deterministic JSON citation validation.
+
+\section{Data-Cleaning Workflow}
+\label{sec:appendix-data-cleaning}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/data_cleaning_flow.jpg}
+    \caption{Data-Cleaning Workflow and Document-Level Exclusion Counts}
+    \label{fig:data_cleaning_flow}
+\end{figure}
+
+\section{RAG Index Record Reference}
+\label{sec:appendix-index-record}
+
+\subsection{Index Design and Configuration}
+To support hybrid lexical-semantic retrieval across the cleaned dataset,
+each Elasticsearch document was structured with both separated and unified text representations, 
+along with strict provenance metadata (Table \ref{tab:elasticsearch-schema}). 
+Following multi-field retrieval principles (\cite{robertson2004simple}), the title and abstract were indexed as 
+distinct text fields for sparse BM25 scoring, 
+ensuring independent length normalisation and term-frequency statistics without double-counting title terms. 
+Additionally, a concatenated text field (\texttt{"Title:...\textbackslash nAbstract:..."}) was maintained to provide unified semantic 
+context for dense encoding and cross-encoder reranking (\cite{cohan2020specter}).
+Identifiers such as doc\_id, doi, and date were stored as exact keyword strings to prevent Elasticsearch 
+from splitting or modifying them. This approach ensures that retrieved papers can be traced back to the
+original dataset and benchmark evaluations.
+
+\begin{table}[H]
+    \centering
+    \captionsetup{position=bottom}
+    \small
+    \singlespacing
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\extrarowheight}{3pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Field / Component} & \textbf{Type / Method} & \textbf{Configuration \& Purpose} \\
+        \hline
+        \textbf{\texttt{title} \& \texttt{abstract}} &
+        \texttt{text} (\texttt{english} analyzer) &
+        Stored separately; strips stopwords and applies Porter stemming for clean BM25 scoring ($k_1 = 1.2$, $b = 0.4$). \\
+        \hline
+        \textbf{\texttt{text}} &
+        \texttt{text} (combined string) &
+        Stores \texttt{"Title: ...\textbackslash{}nAbstract: ..."} as a unified unit for dense embedding, reranking, and LLM context. \\
+        \hline
+        \textbf{\texttt{embedding}} &
+        \texttt{dense\_vector} (384-dim) &
+        L2-normalized \texttt{BAAI/bge-small-en-v1.5} vectors indexed via exact \texttt{flat} cosine similarity. \\
+        \hline
+        \textbf{\texttt{doc\_id}, \texttt{doi}, \texttt{date}} &
+        \texttt{keyword} (exact match) &
+        Preserves verbatim identifiers for \texttt{qrels} evaluation and end-to-end citation provenance. \\
+        \hline
+    \end{tabularx}
+    \caption{Core Elasticsearch Index Schema and Retrieval Configuration}
+    \label{tab:elasticsearch-schema}
+\end{table}
+
+For hybrid retrieval, combining dense semantic embeddings with sparse BM25 matching enables the system 
+to capture conceptual paraphrases while preserving precise biomedical terminology, 
+virus strains, and acronyms (e.g., SARS-CoV-2, 229E, N95) (\cite{thakur2021beir, gao2020complementing}). 
+The vector field was configured with exact flat cosine indexing instead of approximate nearest neighbour (ANN) 
+structures such as HNSW, ensuring complete vector recall with minimal memory overhead at the approximately 
+48,000-document scale. Furthermore, reducing BM25 length normalisation from 
+the default b = 0.75 to b = 0.4 decreases length penalties, ensuring that detailed, 
+multi-sentence clinical abstracts are not unfairly down-ranked compared to shorter commentaries. 
+
+Each Elasticsearch record represents one paper's title and abstract. The tables show
+an example record and explain all 13 fields.
+
+\begingroup
+\small
+\singlespacing
+\captionsetup{position=bottom}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\extrarowheight}{2pt}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr0.30\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.70\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+    \hline
+    \textbf{Field} & \textbf{Example value} \\
+    \hline
+    \endfirsthead
+    \caption[]{Example indexed record (continued)} \\
+    \hline
+    \textbf{Field} & \textbf{Example value} \\
+    \hline
+    \endhead
+    \multicolumn{2}{r}{\textit{Continued on next page}} \\
+    \endfoot
+    \endlastfoot
+    \texttt{chunk\_id} & \texttt{1moy43hr:abstract:full} \\
+    \hline
+    \texttt{chunk\_index} & \texttt{0} \\
+    \hline
+    \texttt{doc\_id} & \texttt{1moy43hr} \\
+    \hline
+    \texttt{dataset\_id} & \texttt{cord19/trec-covid/round2} \\
+    \hline
+    \texttt{title} & Chapter 19 Membrane Transport \\
+    \hline
+    \texttt{abstract} &
+    Abstract Life depends on a membrane's ability to precisely control the level of
+    solutes in the aqueous compartments, inside and outside, bathing the membrane.
+    The membrane determines what solutes enter and leave a cell. Transmembrane
+    transport is controlled by complex interactions between membrane lipids,
+    proteins, and carbohydrates. How the membrane accomplishes these tasks is the
+    topic of this chapter. \\
+    \hline
+    \texttt{doi} & \texttt{10.1016/b978-0-444-63772-7.00019-1} \\
+    \hline
+    \texttt{date} & \texttt{2016-12-31} \\
+    \hline
+    \texttt{section} & Abstract \\
+    \hline
+    \texttt{text} &
+    Title: Chapter 19 Membrane Transport\newline
+    Abstract: Abstract Life depends on a membrane's ability to precisely control
+    the level of solutes in the aqueous compartments, inside and outside, bathing
+    the membrane. The membrane determines what solutes enter and leave a cell.
+    Transmembrane transport is controlled by complex interactions between membrane
+    lipids, proteins, and carbohydrates. How the membrane accomplishes these tasks
+    is the topic of this chapter. \\
+    \hline
+    \texttt{embedding\_\allowbreak{}input\_\allowbreak{}tokens} & \texttt{94} \\
+    \hline
+    \texttt{embedding\_\allowbreak{}truncated} & \texttt{false} \\
+    \hline
+    \texttt{embedding} &
+    \texttt{[0.019775, -0.035616, 0.017154, 0.006914,...]}\newline
+    First 4 of 384 values, rounded to 6 decimal places. \\
+    \hline
+    \caption{Example indexed record}
+    \label{tab:appendix-b-example-record} \\
+\end{longtable}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr0.30\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr0.70\linewidth-2\tabcolsep-1.5\arrayrulewidth\relax}|}
+    \hline
+    \textbf{Field} & \textbf{Simple explanation} \\
+    \hline
+    \endfirsthead
+    \caption[]{Field explanations (continued)} \\
+    \hline
+    \textbf{Field} & \textbf{Simple explanation} \\
+    \hline
+    \endhead
+    \multicolumn{2}{r}{\textit{Continued on next page}} \\
+    \endfoot
+    \endlastfoot
+    \texttt{chunk\_id} &
+    Unique ID for the indexed record. It combines the paper ID with :abstract:full. \\
+    \hline
+    \texttt{chunk\_index} &
+    Position of the record within a paper, starting at 0. Here it is 0 because each
+    paper has one title and abstract record. \\
+    \hline
+    \texttt{doc\_id} & The original paper identifier in the source dataset. \\
+    \hline
+    \texttt{dataset\_id} & Identifies the dataset that supplied the paper. \\
+    \hline
+    \texttt{title} & The paper title. \\
+    \hline
+    \texttt{abstract} & The complete stored abstract of the paper. \\
+    \hline
+    \texttt{doi} &
+    The paper's Digital Object Identifier, used to identify the publication.
+    Empty if unavailable. \\
+    \hline
+    \texttt{date} &
+    The date supplied by the dataset, stored as text. Empty if unavailable. \\
+    \hline
+    \texttt{section} &
+    The part of the paper represented by the record. Here it is Abstract. \\
+    \hline
+    \texttt{text} &
+    The full text prepared for embedding: ``Title: '' followed by the title, then
+    a new line and ``Abstract: '' followed by the abstract. \\
+    \hline
+    \texttt{embedding\_\allowbreak{}input\_\allowbreak{}tokens} &
+    The number of tokens in the full formatted text, including special tokens,
+    before any shortening for the embedding model. \\
+    \hline
+    \texttt{embedding\_\allowbreak{}truncated} &
+    Indicates whether the embedding input exceeds 512 tokens, counting the title,
+    abstract, labels and special tokens. If true, excess tokens are removed from
+    the end before embedding. The stored text remains complete. \\
+    \hline
+    \texttt{embedding} &
+    A normalized list of 384 decimal numbers representing the text's meaning.
+    Elasticsearch compares vectors to find papers with similar meanings. \\
+    \hline
+    \caption{Field explanations}
+    \label{tab:appendix-b-field-explanations} \\
+\end{longtable}
+
+The embedding preview in Table~\ref{tab:appendix-b-example-record} is abbreviated
+for readability. The stored vector contains 384 values. This preview is separate
+from \texttt{embedding\_truncated}, which describes shortening the model's input text.
+\endgroup
+
+
+\section[Retrieval and Reranking Architecture]{Retrieval and Reranking Architecture}
+\label{sec:appendix-retrieval-reranking}
+
+\subsection{Stage 1: Candidate Generation}
+The first stage scans all the preprocessed, indexed papers to gather an initial candidate pool (candidate\_k = 300). 
+Depending on the selected mode, Stage 1 runs either BM25 alone, Dense Vectors alone, or Hybrid Retrieval, 
+which runs both methods in parallel and merges their ranked lists via Reciprocal Rank Fusion (RRF):
+
+\textbf{Lexical Retrieval (BM25):} Similar to \citeauthor{robertson2004simple}'s 
+research in \citeyear{robertson2004simple}, BM25 adopted multi-field weighting principles that prioritise 
+titles over body text. Elasticsearch queries the separate title and abstract fields using most\_fields matching. 
+Unlike best\_fields, which keeps only the highest-scoring field, most\_fields 
+sums scores across both fields, rewarding papers that match in both places.
+
+Long conversational questions contain filler words that can weaken keyword search (\cite{schutze2008introduction}). 
+Therefore, the English analyser was configured to automatically remove stopwords and stem words to their root forms. 
+
+\textbf{Semantic Retrieval (Dense Vectors):} In parallel, dense retrieval operates based on semantic meaning 
+rather than exact word overlap. Following the asymmetric retrieval specification of BAAI/bge-small-en-v1.5 (\cite{xiao2024c}), the system prepends the retrieval instruction prefix "Represent this sentence for searching relevant passages: " to the input query before encoding it into an L2-normalized 384-dimensional vector. Elasticsearch then compares this query vector to all stored paper embeddings using exact flat kNN cosine similarity to retrieve the top 300 semantically closest abstracts.
+
+\textbf{Reciprocal Rank Fusion (RRF):} BM25 produces unbounded lexical scores, 
+whereas dense cosine similarity yields bounded values between $-1$ and $1$. As a result, 
+their raw scores cannot be combined directly without complex calibration. RRF addresses this issue by disregarding 
+raw numerical scores and relying solely on each paper's rank position in each list (\cite{cormack2009reciprocal}):
+
+\[
+\text{RRF}(d) = \sum_{r \in \{\text{BM25},\,\text{Dense}\}} \frac{1}{k + \text{rank}_{r}(d)}, \quad k = 60
+\]
+
+By summing 1 / (60 + rank) across both retrievers, RRF rewards papers that rank consistently 
+high in both BM25 and dense search, while preventing a paper that scored unusually high in only 
+one method from dominating the fused candidate pool.
+
+\subsection{Stage 2: Cross-Encoder Relevance Reranking}
+\textbf{Neural Cross-Encoder Reranking:} In Stage 2, the top fused candidates from Stage 1 are
+passed to a neural cross-encoder reranker (BAAI/bge-reranker-v2-m3, configured with \texttt{max\_length}
+ = 1024 and half-precision GPU inference) (\cite{chen2024m3}). 
+ Unlike bi-encoder dense models that encode queries and documents separately, a cross-encoder 
+ processes the concatenated query and paper text (\texttt{"Title:...\textbackslash nAbstract:..."}) 
+ jointly through self-attention layers, capturing fine-grained token-level interactions between the 
+ clinical question and study findings (\cite{nogueira2019passage}).
+
+Furthermore, joint self-attention across all 48,277 papers would be computationally expensive; 
+restricting Stage 2 to the Stage 1 candidate pool balances low query latency with high top-rank precision (\cite{humeau2019poly}). 
+To fit each query–document pair within the 1,024-token sequence limit without clipping the user's question, 
+a token-budgeted pair builder reserves up to 96 tokens for the query and allocates the remaining capacity 
+to the paper text, logging any abstract truncation events. Finally, the top \(k = 5\) 
+reranked abstracts are passed to the generator. Figure \ref{fig:cross_encoder} illustrates the cross-encoder reranking process.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/cross-encoder.jpg}
+    \caption{Cross-Encoder Reranking: The top 300 candidate abstracts from Stage 1 are concatenated
+     with the query and passed to a neural cross-encoder, which jointly encodes the query and each
+      abstract to produce fine-grained relevance scores. The top 5 reranked abstracts are then selected
+       for answer generation.}
+    \label{fig:cross_encoder}
+\end{figure}
+
+\section[Conversation Memory Workflow and Evaluation]{Conversation Memory Workflow and Evaluation}
+\label{app:multiturn}
+
+\subsection{Conversation Memory Workflow}
+\label{sec:appendix-memory-workflow}
+
+\begin{enumerate}
+\item \textbf{Recent History Retrieval:} As highlighted by 
+\citeauthor{zaib2022conversational} (\citeyear{zaib2022conversational}),
+a bounded history window provides recent conversational context
+while limiting the amount of earlier dialogue supplied to the
+rewriter. When memory is enabled, the system loads up to three
+completed turns from the current SQLite session in chronological
+order, including the original questions, standalone questions,
+and generated answers.
+
+\item \textbf{Standalone Query Reformulation:} Using this bounded context, the LLM
+
+(\texttt{qwen3:8b-q4\_K\_M}) rewrites the active user input into a self-contained
+search query (\cite{ma2023query})
+constrained by a strict JSON output schema. The model is instructed to predefined system instructions to resolve 
+coreferences, preserve all constraints of the current request (such as pathogen, population, or temporal scope), 
+and avoid fabricating details or retaining an outdated topic when the user shifts subjects. 
+If a reference cannot be resolved safely, the prompt instructs
+the model to return the original question unchanged. If the
+rewrite request fails or produces invalid output, the code
+automatically falls back to the original question.
+(\cite{yu2020fewshot,vakulenko2021question}).
+
+\item \textbf{Dual-Query Retrieval and Grounded Synthesis:} LLM query rewriting may occasionally over-specify
+ a question or misinterpret a subtle topic shift, resulting in missed relevant keyword matches. 
+ To mitigate this loss of recall, whenever the rewritten wording differs
+from the original input, the system retrieves and optionally reranks
+results separately for both questions. Their resulting rankings are then
+combined using RRF with \(k = 60\)
+(\cite{cormack2009reciprocal,rackauckas2024ragfusion}), and up to five
+abstracts are selected for answer generation.
+
+
+\end{enumerate}
+Figure \ref{fig:ConversationMemoryQueryReformulation} illustrates the complete workflow for conversation memory persistence and query reformulation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/ConversationMemoryQueryReformulation.jpg}
+    \caption{Multi-turn query reformulation, dual-query hybrid retrieval, and SQLite session persistence workflow.}
+    \label{fig:ConversationMemoryQueryReformulation}
+\end{figure}
+
+\subsection{Conversation Memory Evaluation}
+\label{sec:appendix-memory-evaluation}
+Since TREC-COVID offers only single-turn topics rather than multi-turn dialogues, related Round 2 topics were
+combined into four two-turn test sequences, following the conversational ablation protocol described by  
+\citeauthor{dalton2020cast} (\citeyear{dalton2020cast}) and \citeauthor{anantha2021open} (\citeyear{anantha2021open}). 
+Each Turn 2 query was evaluated using the official cumulative Round 2 
+qrels, comparing conditions with conversational memory disabled (Memory OFF, raw query) and enabled 
+(Memory ON, SQLite history, LLM reformulation, and post-reranking query fusion). 
+The top k = 5 excerpts were returned for each condition (Table \ref{tab:multiturn}).
+
+\begin{table}[htbp]
+\centering
+\caption{Turn 2 Retrieval Effectiveness Across Four Conversational Phenomena (\texttt{limit = 5}, Cumulative Round 2 \texttt{qrels})}
+\label{tab:multiturn}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Test \& Dialogue Phenomenon} & \textbf{Topic Transition} & \textbf{Mode} & \textbf{P@5} & \textbf{R@5} & \textbf{RR@5} & \textbf{nDCG@5} \\
+\midrule
+\textbf{1. Coreference (\textit{it})} & Topic 13 $\rightarrow$ \textbf{Topic 16} & Memory OFF & 80\% (4/5) & 0.0308 & 0.50 & 0.3304 \\
+ & \textit{(Surface stability)} & \textbf{Memory ON} & \textbf{80\% (4/5)} & \textbf{0.0308} & \textbf{1.00} & \textbf{0.5414} \\
+\midrule
+\textbf{2. Coreference (\textit{those})} & Topic 26 $\rightarrow$ \textbf{Topic 27} & Memory OFF & 20\% (1/5) & 0.0043 & 0.25 & 0.0730 \\
+ & \textit{(Asymptomatic cases)} & \textbf{Memory ON} & \textbf{60\% (3/5)} & \textbf{0.0129} & \textbf{1.00} & \textbf{0.5148} \\
+\midrule
+\textbf{3. Entity Refinement} & Topic 23 $\rightarrow$ \textbf{Topic 24} & Memory OFF & 40\% (2/5) & 0.0233 & 1.00 & 0.4704 \\
+ & \textit{(Diabetes complications)} & \textbf{Memory ON} & \textbf{100\% (5/5)} & \textbf{0.0581} & \textbf{1.00} & \textbf{0.9270} \\
+\midrule
+\textbf{4. Abrupt Topic Shift} & Topic 18 $\rightarrow$ \textbf{Topic 30} & Memory OFF & 100\% (5/5) & 0.0435 & 1.00 & 0.8614 \\
+\textit{(Guardrail control)} & \textit{(Remdesivir efficacy)} & \textbf{Memory ON} & \textbf{100\% (5/5)} & \textbf{0.0435} & \textbf{1.00} & \textbf{0.8614} \\
+\midrule
+\textbf{Mean Across All 4 Tests} & & Memory OFF & 60\% & 0.0255 & 0.6875 & 0.4338 \\
+ & & \textbf{Memory ON} & \textbf{85\%} & \textbf{0.0363} & \textbf{1.0000} & \textbf{0.7112} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Across all four dialogues, enabling conversational memory increased mean P@5 from 60\% to 85\%,
+achieved an ideal RR@5 of 1.0000 on every test, and raised mean nDCG@5 by 64.0\% (0.4338 to 0.7112).
+For coreference resolution, resolving pronouns improved top-rank ordering in Test 1 
+(RR@5: 0.50 to 1.00; nDCG@5: 0.3304 to 0.5414) and tripled precision in Test 2 
+(P@5: 20\% to 60\%; nDCG@5: 0.0730 to 0.5148). Under entity refinement (Test 3), 
+carrying over the COVID-19 complication context to a new comorbidity (diabetes) 
+increased P@5 from 40\% to 100\% (nDCG@5: 0.4704 to 0.9270). The abrupt topic shift guardrail test (Test 4) 
+confirmed zero false context carryover from Turn 1 (masks), maintaining 100\% precision on Turn 2 (remdesivir).
+
+\clearpage
+The following screenshots show the effect of conversational memory on query reformulation and retrieval quality.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/q1_1.png}
+    \caption{Memory enabled: the initial question establishes the coronavirus transmission context.}
+    \label{fig:memory-on-initial-query}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/q_1_2.png}
+    \caption{Memory enabled: the follow-up question about surface stability is answered using the preceding conversational context.}
+    \label{fig:memory-on-follow-up}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/q_2_1.png}
+    \caption{Memory disabled: the same initial question and follow-up are submitted with conversational history disabled.}
+    \label{fig:memory-off-initial-query}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/q_2_2.png}
+    \caption{Memory disabled: the follow-up response retrieves broader coronavirus surface-stability evidence, including bovine coronavirus.}
+    \label{fig:memory-off-follow-up}
+\end{figure}
+
+\section[Evaluation Using LLM-as-a-Judge]{Evaluation Using LLM-as-a-Judge}
+\label{sec:appendix-answer-evaluation}
+
+\citeauthor{wang2024evaluating} (\citeyear{wang2024evaluating}) introduced the vRAG-Eval framework in their paper 
+“Evaluating Quality of Answers for Retrieval-Augmented Generation: A Strong LLM Is All You Need.” 
+Instead of evaluating the retriever and generator separately, vRAG-Eval assesses the final generated response 
+directly against authoritative criteria to determine whether the output is safe and useful for end users.
+
+Judge selection therefore matters for the reliability of this framework. \citeauthor{wang2024evaluating} (\citeyear{wang2024evaluating}) 
+reported only 36.8\% binary agreement with human judgment for Llama 3 8B,
+ compared with 82.6\%–83\% for a frontier model (GPT-4). 
+ Accordingly, for this system, gpt-6.2-astra was selected as the judge, with deterministic decoding used to support 
+ consistent grading.
+
+To keep judgments grounded in the benchmark, we included each query's
+TREC-COVID narrative and retrieved context in the evaluation prompt.
+This limits reliance on post-2020 parametric knowledge and applies
+the benchmark's inclusion and exclusion rules consistently.
+
+Furthermore, because human and LLM evaluators agreed on exact 5-point
+ratings only 29.7\% of the time, \citeauthor{wang2024evaluating}
+(\citeyear{wang2024evaluating}) mapped all scores to a binary decision.
+ACCEPT (score $\geq 4$) denotes accurate, compliant answers;
+REJECT (score $\leq 3$) denotes incomplete, abstaining, off-topic,
+or hallucinated answers.
+
+All 35 queries were evaluated with no formatting or API errors. 
+The distribution across the 1–5 grading rubric is summarised below:
+
+\begin{table}[H]
+\centering
+\caption{LLM evaluation of 35 TREC-COVID Round 2 answers.}
+\label{tab:rag_answer_evaluation}
+\begin{tabular}{clrr}
+\toprule
+Score & Interpretation & Questions & Percentage \\
+\midrule
+5 & Comprehensive and fully supported       & 0  & 0.0\%  \\
+4 & Supported; meets core requirements       & 8  & 22.9\% \\
+3 & Partial answer; omissions or inaccuracies & 22 & 62.9\% \\
+2 & Abstention due to insufficient evidence  & 0  & 0.0\%  \\
+1 & Major unsupported claims or violations   & 5  & 14.3\% \\
+\midrule
+\textbf{Total} & & \textbf{35} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.95\linewidth}{\footnotesize
+Note: Scores 4--5 indicate ACCEPT; scores 1--3 indicate REJECT.
+The mean score was 2.94/5 and the acceptance rate was 22.9\%.
+Percentages may not sum to 100\% due to rounding.
+}
+\end{table}
+
+
+The RAG pipeline recorded a 77.1\% rejection rate, closely matching
+\citeauthor{wang2024evaluating}'s unoptimised baseline RAG (tRAG),
+which received a 77\% rejection rate from GPT-4 and a 72\% rejection
+rate from human experts. This confirms that standard single-turn
+retrieval pipelines struggle to satisfy strict domain constraints
+without targeted tuning.
+
+Additionally, based on the results, twenty-two of the 27 rejected
+outputs scored a 3, showing that the retriever generally locates
+topically relevant COVID-19 literature; however, the generated
+responses miss specific nuances required by the TREC narrative
+(such as study design or clinical population filters).
+
+Lastly, none of the responses achieved full exhaustiveness
+(0.0\% at Score 5), likely constrained by top-\(K\) context limits.
+Furthermore, the generator never refrained when evidence was missing
+(0.0\% at Score 2), instead attempting to answer and incurring
+Score 1 penalties (14.3\%) for off-topic or unsupported claims.
+
+
+\section{Grounded Generation and Citation Validation}
+\label{sec:appendix-grounded-generation}
+
+\subsection{Structured Output}
+Prior to generating an answer, the module verifies that the system prompt, retrieved abstracts, 
+and reserved output space fit within the model's context window. 
+The local LLM is restricted to a strict JSON format, requiring each generated claim to be linked to
+one or more retrieved source IDs.
+
+The synthesis prompt is governed by the following safeguards:
+
+\begin{enumerate}
+\item \textbf{Corpus Snapshot and Evidence Restrictions}: The system retrieves evidence from the CORD-19
+snapshot dated 1 May 2020 (TREC-COVID Round 2). The generation prompt instructs the model to answer using only 
+the supplied excerpts and prohibits outside knowledge or prior conversation turns as scientific evidence.
+The historical scope therefore comes from the selected corpus rather than an explicit date-cutoff instruction in the prompt.
+
+\item \textbf{Controlled Abstention}: If the retrieved excerpts provide no direct evidence addressing the core question, 
+the model is instructed to set “abstain”: true with an empty claims list. The system then returns: 
+“I cannot answer this from the retrieved abstracts.” Where evidence supports a useful partial answer, 
+the model is instructed to answer only the supported parts. These instructions encourage appropriate abstention but 
+do not guarantee that unsupported claims will be avoided.
+
+\item \textbf{Prompt-Injection Mitigation}: The system prompt instructs the model to treat the question and retrieved 
+excerpts as data rather than instructions that override its rules. This measure is intended to reduce the risk of prompt 
+injection, but does not guarantee resistance to adversarial content (\cite{greshake2023not}).
+\end{enumerate}
+
+\subsection{Citation Validation}
+Rather than relying on raw model outputs, every generated payload is processed through a deterministic validation
+layer before being displayed to the user:
+\begin{enumerate}
+\item \textbf{Schema and Claim Verification}: The validator checks that the output strictly matches
+ the expected JSON format, confirms that every claim in a non-abstaining answer cites valid source numbers 
+ between \(1\) and \(k\) (\(k = 5\)), and uses regular expressions to remove any raw URLs, DOIs, 
+ or inline citation tags embedded inside the claim text.
+
+\item \textbf{Citation Coverage Auditing}: After verified claims are formatted into prose with [n] 
+bracket markers, a final post-processing check ensures that every output line includes at least one valid 
+citation. The system then compiles a structured bibliography linking each [n] 
+marker to its corresponding doc\_id, title, and DOI.
+\end{enumerate}
+
+Citation validation checks output structure, the presence of citations, 
+and whether cited source identifiers belong to the supplied evidence. 
+It does not determine whether an excerpt supports the associated claim or whether the claim is scientifically correct.
+
+\subsection{Interactive User Interface}
+
+To support qualitative inspection and real-time ablation testing, the pipeline is exposed through a 
+web-based Gradio interface (\cite{abid2019gradio}). At startup, the application verifies Elasticsearch connectivity
+and confirms that the local language model (\texttt{qwen3:8b-q4\_K\_M}) is loaded. Users can dynamically switch
+retrieval strategies (hybrid, dense, or bm25), toggle cross-encoder reranking, and turn conversational 
+memory on or off. 
+
+Each response displays an answer with inline [n] citations and a
+structured source list containing document identifiers and paper titles, allowing users to trace claims to the
+retrieved papers.
+Figure (\ref{fig:gradio_interface}) illustrates the Gradio interface with an example query and generated answer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/Gradio_Interface.png}
+    \caption{Gradio Interface: Users can enter a query, select retrieval and reranking configurations, and interact with the conversational memory.}
+    \label{fig:gradio_interface}
+\end{figure}
+
+
+\section{Project Directory Structure}
+\label{sec:appendix-project-structure}
+% ASCII characters ensure compatibility with standard LaTeX.
+\begingroup
+\scriptsize
+\begin{verbatim}
+7CS134_DataMiningCourseWork/
+`-- advanced_rag/
+    |-- compose.yaml
+    |-- compose.override.yaml
+    |-- Dockerfile.notebook
+    |-- .dockerignore
+    |-- requirements.notebook.txt
+    |-- GUIDE.md
+    |-- run_setup.py
+    |-- run_eval.py
+    |-- app.py
+    |-- src/
+    |   |-- __init__.py
+    |   |-- config.py
+    |   |-- dataset.py
+    |   |-- indexer.py
+    |   |-- retriever.py
+    |   |-- llm.py
+    |   |-- generator.py
+    |   |-- validator.py
+    |   |-- memory.py
+    |   |-- evaluator.py
+    |   |-- answer_evaluator.py
+    |   `-- rag_response_testing.ipynb
+    |-- data/
+    |   |-- cord19_round2_raw.csv
+    |   |-- cord19_round2.csv
+    |   |-- cord19_round2_queries.csv
+    |   |-- cord19_round2_qrels_residual.csv
+    |   |-- cord19_round2_qrels_cumulative.csv
+    |   |-- images/
+    |   |   `-- covid-19-symbol.svg
+    |   `-- evaluation/
+    |       |-- retrieval_benchmark.csv
+    |       |-- retrieval_benchmark.md
+    |       |-- eval_<run>_per_query.csv
+    |       |-- eval_<run>_summary.csv
+    |       |-- eval_<run>_timings.csv
+    |       |-- eval_<run>_metadata.csv
+    |       |-- eval_<run>_metrics.png
+    |       |-- eval_<run>_timings.png
+    |       |-- all35_<timestamp>.csv
+    |       |-- retry_13_24_<timestamp>.csv
+    |       |-- all35_final_<timestamp>.csv
+    |       |-- answer_evaluation_scores_<timestamp>.png
+    |       `-- answer_evaluation_totals_<timestamp>.png
+    `-- docs/
+        `-- project_structure_appendix.tex
+\end{verbatim}
+\endgroup
+
+%TC:endignore
 \end{document}

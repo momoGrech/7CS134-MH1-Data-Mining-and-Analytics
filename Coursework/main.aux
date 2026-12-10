@@ -9,26 +9,366 @@
 \babel@aux{english}{}
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
+\abx@aux@cite{0}{lewis2020retrieval}
+\abx@aux@segm{0}{0}{lewis2020retrieval}
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\abx@aux@page{1}{2}
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Scope}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background and Scope}{3}{section.2}\protected@file@percent }
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Related Work}{4}{section.3}\protected@file@percent }
+\abx@aux@cite{0}{macavaney2021simplified}
+\abx@aux@segm{0}{0}{macavaney2021simplified}
+\abx@aux@cite{0}{voorhees2021trec}
+\abx@aux@segm{0}{0}{voorhees2021trec}
+\abx@aux@cite{0}{junior2026adaptive}
+\abx@aux@segm{0}{0}{junior2026adaptive}
+\abx@aux@cite{0}{wadden2022scifact}
+\abx@aux@segm{0}{0}{wadden2022scifact}
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Data Preparation}{4}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Methodology}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Data Preprocessing and Cleaning}{5}{subsection.4.1}\protected@file@percent }
+\abx@aux@page{2}{5}
+\abx@aux@page{3}{5}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Chunking and Indexing}{5}{subsection.4.2}\protected@file@percent }
+\abx@aux@page{4}{5}
+\abx@aux@cite{0}{cohan2020specter}
+\abx@aux@segm{0}{0}{cohan2020specter}
+\abx@aux@cite{0}{cohan2020specter}
+\abx@aux@segm{0}{0}{cohan2020specter}
+\abx@aux@page{5}{6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Retrieval and Reranking Architecture}{6}{subsection.4.3}\protected@file@percent }
+\abx@aux@cite{0}{yu2020fewshot}
+\abx@aux@segm{0}{0}{yu2020fewshot}
+\abx@aux@cite{0}{vakulenko2021question}
+\abx@aux@segm{0}{0}{vakulenko2021question}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Hybrid retrieval and answer-generation workflow. For each query variant, BM25 and dense rankings are fused to retain up to 300 candidates, followed by optional cross-encoder reranking. Rankings from different query variants are then fused, and up to five abstracts are selected within the context token budget for cited-answer generation.}}{7}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:retrieval_reranking}{{1}{7}{Hybrid retrieval and answer-generation workflow. For each query variant, BM25 and dense rankings are fused to retain up to 300 candidates, followed by optional cross-encoder reranking. Rankings from different query variants are then fused, and up to five abstracts are selected within the context token budget for cited-answer generation}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Conversation Memory and Query Reformulation}{8}{subsection.4.4}\protected@file@percent }
+\abx@aux@page{8}{8}
+\abx@aux@page{9}{8}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Grounded Generation and Citation Validation}{8}{subsection.4.5}\protected@file@percent }
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Evaluation and Findings}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Evaluation and Findings}{9}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Evaluation Protocol and Metrics}{9}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Retrieval and Cross-Encoder Benchmark Results}{10}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Mean Retrieval Effectiveness Across 35 TREC-COVID Round 2 Topics (\texttt  {candidate\_k} = 300, \texttt  {limit} = 100)}}{11}{table.caption.2}\protected@file@percent }
+\newlabel{tab:retrieval-effectiveness}{{1}{11}{Mean Retrieval Effectiveness Across 35 TREC-COVID Round 2 Topics (\texttt {candidate\_k} = 300, \texttt {limit} = 100)}{table.caption.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Per-Query Retrieval and Reranking Latency Across 35 TREC-COVID Round 2 Topics (\texttt  {candidate\_k} = 300, \texttt  {limit} = 100). Timings exclude model loading, warmup, query reformulation, and answer generation.}}{11}{table.caption.3}\protected@file@percent }
+\newlabel{tab:retrieval-latency}{{2}{11}{Per-Query Retrieval and Reranking Latency Across 35 TREC-COVID Round 2 Topics (\texttt {candidate\_k} = 300, \texttt {limit} = 100). Timings exclude model loading, warmup, query reformulation, and answer generation}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Analytical Findings}{11}{subsection.5.3}\protected@file@percent }
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@page{12}{13}
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations and Future Work}{6}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations and Future Work}{14}{section.6}\protected@file@percent }
 \@writefile{lof}{\ttl@tocsep }
 \@writefile{lot}{\ttl@tocsep }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{7}{section.7}\protected@file@percent }
-\abx@aux@read@bbl@mdfivesum{76D65A242EC496C9B4361AF646FF12CB}
-\gdef \@abspage@last{9}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{15}{section.7}\protected@file@percent }
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{References}{16}{section.7}\protected@file@percent }
+\abx@aux@page{13}{16}
+\abx@aux@page{14}{16}
+\abx@aux@page{15}{16}
+\abx@aux@page{16}{16}
+\abx@aux@page{17}{16}
+\abx@aux@page{18}{16}
+\abx@aux@page{19}{16}
+\abx@aux@page{20}{17}
+\abx@aux@page{21}{17}
+\abx@aux@page{22}{17}
+\abx@aux@page{23}{17}
+\abx@aux@page{24}{17}
+\abx@aux@page{25}{17}
+\abx@aux@page{26}{17}
+\abx@aux@page{27}{17}
+\abx@aux@page{28}{17}
+\abx@aux@page{29}{17}
+\abx@aux@page{30}{18}
+\abx@aux@page{31}{18}
+\abx@aux@page{32}{18}
+\abx@aux@page{33}{18}
+\abx@aux@page{34}{18}
+\abx@aux@page{35}{18}
+\abx@aux@page{36}{18}
+\abx@aux@page{37}{18}
+\abx@aux@page{38}{18}
+\abx@aux@page{39}{18}
+\abx@aux@page{40}{19}
+\abx@aux@page{41}{19}
+\abx@aux@page{42}{19}
+\abx@aux@page{43}{19}
+\abx@aux@page{44}{19}
+\abx@aux@page{45}{19}
+\abx@aux@cite{0}{ji2023survey}
+\abx@aux@segm{0}{0}{ji2023survey}
+\abx@aux@cite{0}{lewis2020retrieval}
+\abx@aux@segm{0}{0}{lewis2020retrieval}
+\abx@aux@cite{0}{gao2023retrieval}
+\abx@aux@segm{0}{0}{gao2023retrieval}
+\abx@aux@cite{0}{ji2023survey}
+\abx@aux@segm{0}{0}{ji2023survey}
+\abx@aux@cite{0}{gao2023retrieval}
+\abx@aux@segm{0}{0}{gao2023retrieval}
+\abx@aux@cite{0}{robertson2009probabilistic}
+\abx@aux@segm{0}{0}{robertson2009probabilistic}
+\abx@aux@cite{0}{karpukhin2020dense}
+\abx@aux@segm{0}{0}{karpukhin2020dense}
+\abx@aux@cite{0}{chen2024bge}
+\abx@aux@segm{0}{0}{chen2024bge}
+\abx@aux@cite{0}{cormack2009reciprocal}
+\abx@aux@segm{0}{0}{cormack2009reciprocal}
+\abx@aux@cite{0}{nogueira2019passage}
+\abx@aux@segm{0}{0}{nogueira2019passage}
+\abx@aux@cite{0}{lin2021pretrained}
+\abx@aux@segm{0}{0}{lin2021pretrained}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{Appendices}{20}{section.7}\protected@file@percent }
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Related Work}{20}{section.A}\protected@file@percent }
+\newlabel{app:related_work}{{A}{20}{Analytical Findings}{section.A}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Retrieval-Augmented Generation and Grounded Synthesis}{20}{subsection.A.1}\protected@file@percent }
+\abx@aux@page{46}{20}
+\abx@aux@page{47}{20}
+\abx@aux@page{48}{20}
+\abx@aux@page{49}{20}
+\abx@aux@page{50}{20}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Hybrid Retrieval and Neural Cross-Encoder Reranking}{20}{subsection.A.2}\protected@file@percent }
+\abx@aux@page{51}{20}
+\abx@aux@page{52}{20}
+\abx@aux@page{53}{20}
+\abx@aux@page{54}{20}
+\abx@aux@page{55}{20}
+\abx@aux@page{56}{20}
+\abx@aux@cite{0}{yu2020fewshot}
+\abx@aux@segm{0}{0}{yu2020fewshot}
+\abx@aux@cite{0}{vakulenko2021question}
+\abx@aux@segm{0}{0}{vakulenko2021question}
+\abx@aux@cite{0}{dalton2020cast}
+\abx@aux@segm{0}{0}{dalton2020cast}
+\abx@aux@cite{0}{anantha2021open}
+\abx@aux@segm{0}{0}{anantha2021open}
+\abx@aux@cite{0}{rackauckas2024ragfusion}
+\abx@aux@segm{0}{0}{rackauckas2024ragfusion}
+\abx@aux@cite{0}{wang2020cord19}
+\abx@aux@segm{0}{0}{wang2020cord19}
+\abx@aux@cite{0}{roberts2020trec}
+\abx@aux@segm{0}{0}{roberts2020trec}
+\abx@aux@cite{0}{voorhees2021trec}
+\abx@aux@segm{0}{0}{voorhees2021trec}
+\abx@aux@cite{0}{roberts2020trec}
+\abx@aux@segm{0}{0}{roberts2020trec}
+\abx@aux@cite{0}{lin2021pretrained}
+\abx@aux@segm{0}{0}{lin2021pretrained}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}Conversational Query Reformulation and CORD-19 / TREC-COVID}{21}{subsection.A.3}\protected@file@percent }
+\abx@aux@page{57}{21}
+\abx@aux@page{58}{21}
+\abx@aux@page{59}{21}
+\abx@aux@page{60}{21}
+\abx@aux@page{61}{21}
+\abx@aux@page{62}{21}
+\abx@aux@page{63}{21}
+\abx@aux@page{64}{21}
+\abx@aux@page{65}{21}
+\abx@aux@page{66}{21}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {B}Data-Cleaning Workflow}{22}{section.B}\protected@file@percent }
+\newlabel{sec:appendix-data-cleaning}{{B}{22}{Conversational Query Reformulation and CORD-19 / TREC-COVID}{section.B}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Data-Cleaning Workflow and Document-Level Exclusion Counts}}{22}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:data_cleaning_flow}{{2}{22}{Data-Cleaning Workflow and Document-Level Exclusion Counts}{figure.caption.4}{}}
+\abx@aux@cite{0}{robertson2004simple}
+\abx@aux@segm{0}{0}{robertson2004simple}
+\abx@aux@cite{0}{cohan2020specter}
+\abx@aux@segm{0}{0}{cohan2020specter}
+\abx@aux@cite{0}{thakur2021beir}
+\abx@aux@segm{0}{0}{thakur2021beir}
+\abx@aux@cite{0}{gao2020complementing}
+\abx@aux@segm{0}{0}{gao2020complementing}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {C}RAG Index Record Reference}{23}{section.C}\protected@file@percent }
+\newlabel{sec:appendix-index-record}{{C}{23}{Conversational Query Reformulation and CORD-19 / TREC-COVID}{section.C}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Index Design and Configuration}{23}{subsection.C.1}\protected@file@percent }
+\abx@aux@page{67}{23}
+\abx@aux@page{68}{23}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Core Elasticsearch Index Schema and Retrieval Configuration}}{23}{table.caption.5}\protected@file@percent }
+\newlabel{tab:elasticsearch-schema}{{3}{23}{Core Elasticsearch Index Schema and Retrieval Configuration}{table.caption.5}{}}
+\gdef \LT@i {\LT@entry 
+    {1}{136.09175pt}\LT@entry 
+    {1}{316.87616pt}}
+\abx@aux@page{69}{24}
+\abx@aux@page{70}{24}
+\gdef \LT@ii {\LT@entry 
+    {1}{136.09175pt}\LT@entry 
+    {1}{316.87616pt}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Example indexed record}}{25}{table.4}\protected@file@percent }
+\newlabel{tab:appendix-b-example-record}{{4}{25}{Example indexed record}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Field explanations}}{25}{table.5}\protected@file@percent }
+\newlabel{tab:appendix-b-field-explanations}{{5}{25}{Field explanations}{table.5}{}}
+\abx@aux@cite{0}{robertson2004simple}
+\abx@aux@segm{0}{0}{robertson2004simple}
+\abx@aux@cite{0}{robertson2004simple}
+\abx@aux@segm{0}{0}{robertson2004simple}
+\abx@aux@cite{0}{schutze2008introduction}
+\abx@aux@segm{0}{0}{schutze2008introduction}
+\abx@aux@cite{0}{xiao2024c}
+\abx@aux@segm{0}{0}{xiao2024c}
+\abx@aux@cite{0}{cormack2009reciprocal}
+\abx@aux@segm{0}{0}{cormack2009reciprocal}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {D}Retrieval and Reranking Architecture}{26}{section.D}\protected@file@percent }
+\newlabel{sec:appendix-retrieval-reranking}{{D}{26}{Index Design and Configuration}{section.D}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.1}Stage 1: Candidate Generation}{26}{subsection.D.1}\protected@file@percent }
+\abx@aux@page{73}{26}
+\abx@aux@page{74}{26}
+\abx@aux@page{75}{26}
+\abx@aux@cite{0}{chen2024m3}
+\abx@aux@segm{0}{0}{chen2024m3}
+\abx@aux@cite{0}{nogueira2019passage}
+\abx@aux@segm{0}{0}{nogueira2019passage}
+\abx@aux@cite{0}{humeau2019poly}
+\abx@aux@segm{0}{0}{humeau2019poly}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Stage 2: Cross-Encoder Relevance Reranking}{27}{subsection.D.2}\protected@file@percent }
+\abx@aux@page{76}{27}
+\abx@aux@page{77}{27}
+\abx@aux@page{78}{27}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Cross-Encoder Reranking: The top 300 candidate abstracts from Stage 1 are concatenated with the query and passed to a neural cross-encoder, which jointly encodes the query and each abstract to produce fine-grained relevance scores. The top 5 reranked abstracts are then selected for answer generation.}}{28}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:cross_encoder}{{3}{28}{Cross-Encoder Reranking: The top 300 candidate abstracts from Stage 1 are concatenated with the query and passed to a neural cross-encoder, which jointly encodes the query and each abstract to produce fine-grained relevance scores. The top 5 reranked abstracts are then selected for answer generation}{figure.caption.6}{}}
+\abx@aux@cite{0}{zaib2022conversational}
+\abx@aux@segm{0}{0}{zaib2022conversational}
+\abx@aux@cite{0}{zaib2022conversational}
+\abx@aux@segm{0}{0}{zaib2022conversational}
+\abx@aux@cite{0}{ma2023query}
+\abx@aux@segm{0}{0}{ma2023query}
+\abx@aux@cite{0}{yu2020fewshot}
+\abx@aux@segm{0}{0}{yu2020fewshot}
+\abx@aux@cite{0}{vakulenko2021question}
+\abx@aux@segm{0}{0}{vakulenko2021question}
+\abx@aux@cite{0}{cormack2009reciprocal}
+\abx@aux@segm{0}{0}{cormack2009reciprocal}
+\abx@aux@cite{0}{rackauckas2024ragfusion}
+\abx@aux@segm{0}{0}{rackauckas2024ragfusion}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {E}Conversation Memory Workflow and Evaluation}{29}{section.E}\protected@file@percent }
+\newlabel{app:multiturn}{{E}{29}{Stage 2: Cross-Encoder Relevance Reranking}{section.E}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.1}Conversation Memory Workflow}{29}{subsection.E.1}\protected@file@percent }
+\newlabel{sec:appendix-memory-workflow}{{E.1}{29}{Conversation Memory Workflow}{subsection.E.1}{}}
+\abx@aux@page{81}{29}
+\abx@aux@page{82}{29}
+\abx@aux@page{83}{29}
+\abx@aux@page{84}{29}
+\abx@aux@page{85}{29}
+\abx@aux@cite{0}{dalton2020cast}
+\abx@aux@segm{0}{0}{dalton2020cast}
+\abx@aux@cite{0}{dalton2020cast}
+\abx@aux@segm{0}{0}{dalton2020cast}
+\abx@aux@cite{0}{anantha2021open}
+\abx@aux@segm{0}{0}{anantha2021open}
+\abx@aux@cite{0}{anantha2021open}
+\abx@aux@segm{0}{0}{anantha2021open}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Multi-turn query reformulation, dual-query hybrid retrieval, and SQLite session persistence workflow.}}{30}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:ConversationMemoryQueryReformulation}{{4}{30}{Multi-turn query reformulation, dual-query hybrid retrieval, and SQLite session persistence workflow}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.2}Conversation Memory Evaluation}{30}{subsection.E.2}\protected@file@percent }
+\newlabel{sec:appendix-memory-evaluation}{{E.2}{30}{Conversation Memory Evaluation}{subsection.E.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Turn 2 Retrieval Effectiveness Across Four Conversational Phenomena (\texttt  {limit = 5}, Cumulative Round 2 \texttt  {qrels})}}{30}{table.caption.8}\protected@file@percent }
+\newlabel{tab:multiturn}{{6}{30}{Turn 2 Retrieval Effectiveness Across Four Conversational Phenomena (\texttt {limit = 5}, Cumulative Round 2 \texttt {qrels})}{table.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Memory enabled: the initial question establishes the coronavirus transmission context.}}{32}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:memory-on-initial-query}{{5}{32}{Memory enabled: the initial question establishes the coronavirus transmission context}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Memory enabled: the follow-up question about surface stability is answered using the preceding conversational context.}}{32}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:memory-on-follow-up}{{6}{32}{Memory enabled: the follow-up question about surface stability is answered using the preceding conversational context}{figure.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Memory disabled: the same initial question and follow-up are submitted with conversational history disabled.}}{33}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:memory-off-initial-query}{{7}{33}{Memory disabled: the same initial question and follow-up are submitted with conversational history disabled}{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Memory disabled: the follow-up response retrieves broader coronavirus surface-stability evidence, including bovine coronavirus.}}{33}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:memory-off-follow-up}{{8}{33}{Memory disabled: the follow-up response retrieves broader coronavirus surface-stability evidence, including bovine coronavirus}{figure.caption.12}{}}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {F}Evaluation Using LLM-as-a-Judge}{34}{section.F}\protected@file@percent }
+\newlabel{sec:appendix-answer-evaluation}{{F}{34}{Conversation Memory Evaluation}{section.F}{}}
+\abx@aux@cite{0}{wang2024evaluating}
+\abx@aux@segm{0}{0}{wang2024evaluating}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces LLM evaluation of 35 TREC-COVID Round 2 answers.}}{35}{table.caption.13}\protected@file@percent }
+\newlabel{tab:rag_answer_evaluation}{{7}{35}{LLM evaluation of 35 TREC-COVID Round 2 answers}{table.caption.13}{}}
+\abx@aux@cite{0}{greshake2023not}
+\abx@aux@segm{0}{0}{greshake2023not}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {G}Grounded Generation and Citation Validation}{36}{section.G}\protected@file@percent }
+\newlabel{sec:appendix-grounded-generation}{{G}{36}{Conversation Memory Evaluation}{section.G}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {G.1}Structured Output}{36}{subsection.G.1}\protected@file@percent }
+\abx@aux@page{97}{36}
+\abx@aux@cite{0}{abid2019gradio}
+\abx@aux@segm{0}{0}{abid2019gradio}
+\@writefile{toc}{\contentsline {subsection}{\numberline {G.2}Citation Validation}{37}{subsection.G.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {G.3}Interactive User Interface}{37}{subsection.G.3}\protected@file@percent }
+\abx@aux@page{98}{37}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Gradio Interface: Users can enter a query, select retrieval and reranking configurations, and interact with the conversational memory.}}{38}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:gradio_interface}{{9}{38}{Gradio Interface: Users can enter a query, select retrieval and reranking configurations, and interact with the conversational memory}{figure.caption.14}{}}
+\@writefile{lof}{\ttl@tocsep }
+\@writefile{lot}{\ttl@tocsep }
+\@writefile{toc}{\contentsline {section}{\numberline {H}Project Directory Structure}{39}{section.H}\protected@file@percent }
+\newlabel{sec:appendix-project-structure}{{H}{39}{Interactive User Interface}{section.H}{}}
+\abx@aux@read@bbl@mdfivesum{E96B4FC28FF3FF2D400BD435A434322F}
+\abx@aux@defaultrefcontext{0}{abid2019gradio}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{anantha2021open}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{chen2024bge}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{chen2024m3}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{cohan2020specter}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{cormack2009reciprocal}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{dalton2020cast}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{gao2020complementing}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{gao2023retrieval}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{greshake2023not}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{humeau2019poly}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{ji2023survey}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{junior2026adaptive}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{karpukhin2020dense}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{lewis2020retrieval}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{lin2021pretrained}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{ma2023query}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{macavaney2021simplified}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{nogueira2019passage}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{rackauckas2024ragfusion}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{roberts2020trec}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{robertson2009probabilistic}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{robertson2004simple}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{schutze2008introduction}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{thakur2021beir}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{vakulenko2021question}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{voorhees2021trec}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{wadden2022scifact}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{wang2020cord19}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{wang2024evaluating}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{xiao2024c}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{yu2020fewshot}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{zaib2022conversational}{nyt/global//global/global/global}
+\gdef \@abspage@last{43}
