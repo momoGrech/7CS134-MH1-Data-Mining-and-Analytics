@@ -1,8 +1,37 @@
 \babel@toc {english}{}\relax 
-\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
-\contentsline {section}{\numberline {2}Scope}{2}{section.2}%
-\contentsline {section}{\numberline {3}Methodology}{3}{section.3}%
-\contentsline {section}{\numberline {4}Data Preparation}{4}{section.4}%
-\contentsline {section}{\numberline {5}Evaluation and Findings}{5}{section.5}%
-\contentsline {section}{\numberline {6}Limitations and Future Work}{6}{section.6}%
-\contentsline {section}{\numberline {7}Conclusion}{7}{section.7}%
+\contentsline {section}{\numberline {1}Introduction}{2}{section.1}%
+\contentsline {section}{\numberline {2}Background and Scope}{3}{section.2}%
+\contentsline {section}{\numberline {3}Related Work}{4}{section.3}%
+\contentsline {section}{\numberline {4}Methodology}{5}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Data Preprocessing and Cleaning}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Chunking and Indexing}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Retrieval and Reranking Architecture}{6}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Conversation Memory and Query Reformulation}{8}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Grounded Generation and Citation Validation}{8}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Experimental Evaluation and Findings}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Evaluation Protocol and Metrics}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Retrieval and Cross-Encoder Benchmark Results}{10}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Analytical Findings}{11}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Limitations and Future Work}{14}{section.6}%
+\contentsline {section}{\numberline {7}Conclusion}{15}{section.7}%
+\contentsline {section}{References}{16}{section.7}%
+\contentsline {section}{Appendices}{20}{section.7}%
+\contentsline {section}{\numberline {A}Related Work}{20}{section.A}%
+\contentsline {subsection}{\numberline {A.1}Retrieval-Augmented Generation and Grounded Synthesis}{20}{subsection.A.1}%
+\contentsline {subsection}{\numberline {A.2}Hybrid Retrieval and Neural Cross-Encoder Reranking}{20}{subsection.A.2}%
+\contentsline {subsection}{\numberline {A.3}Conversational Query Reformulation and CORD-19 / TREC-COVID}{21}{subsection.A.3}%
+\contentsline {section}{\numberline {B}Data-Cleaning Workflow}{22}{section.B}%
+\contentsline {section}{\numberline {C}RAG Index Record Reference}{23}{section.C}%
+\contentsline {subsection}{\numberline {C.1}Index Design and Configuration}{23}{subsection.C.1}%
+\contentsline {section}{\numberline {D}Retrieval and Reranking Architecture}{26}{section.D}%
+\contentsline {subsection}{\numberline {D.1}Stage 1: Candidate Generation}{26}{subsection.D.1}%
+\contentsline {subsection}{\numberline {D.2}Stage 2: Cross-Encoder Relevance Reranking}{27}{subsection.D.2}%
+\contentsline {section}{\numberline {E}Conversation Memory Workflow and Evaluation}{29}{section.E}%
+\contentsline {subsection}{\numberline {E.1}Conversation Memory Workflow}{29}{subsection.E.1}%
+\contentsline {subsection}{\numberline {E.2}Conversation Memory Evaluation}{30}{subsection.E.2}%
+\contentsline {section}{\numberline {F}Evaluation Using LLM-as-a-Judge}{34}{section.F}%
+\contentsline {section}{\numberline {G}Grounded Generation and Citation Validation}{36}{section.G}%
+\contentsline {subsection}{\numberline {G.1}Structured Output}{36}{subsection.G.1}%
+\contentsline {subsection}{\numberline {G.2}Citation Validation}{37}{subsection.G.2}%
+\contentsline {subsection}{\numberline {G.3}Interactive User Interface}{37}{subsection.G.3}%
+\contentsline {section}{\numberline {H}Project Directory Structure}{39}{section.H}%

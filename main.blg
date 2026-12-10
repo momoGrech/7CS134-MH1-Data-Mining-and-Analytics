@@ -1,0 +1,5 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'main.blg'
+[67] biber:342> INFO - === Sat Dec  5, 2026, 19:35:34
+[102] Utils.pm:468> ERROR - Cannot find 'main.bcf'!
+[102] Biber.pm:137> INFO - ERRORS: 1
